@@ -23,7 +23,7 @@ def Unetplusplus():
         classes=9,                      # model output channels (number of classes in your dataset)
     )
     # model.load_state_dict(torch.load(cfg.unetplusplus))
-    model.load_state_dict(torch.load("/home/user/끝난 연구/tiny_object_detection/model/pretrained/131.pth"))
+    model.load_state_dict(torch.load("../../pretrained/131.pth"))
     for param in model.parameters():
         param.requires_grad_(False)
     return model

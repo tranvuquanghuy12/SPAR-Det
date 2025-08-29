@@ -4,7 +4,14 @@ default_hooks = dict(
     timer=dict(type='IterTimerHook'),
     logger=dict(type='LoggerHook', interval=50),
     param_scheduler=dict(type='ParamSchedulerHook'),
-    checkpoint=dict(type='CheckpointHook', interval=1),
+    checkpoint=dict(
+        type='CheckpointHook',
+        interval=1,                 # 매 epoch 저장 (epoch_x.pth)
+        by_epoch=True,
+        max_keep_ckpts=3,           # 최근 N개만 보관 (원하면 조정/삭제)
+        save_best=['coco/bbox_mAP', 'coco/bbox_mAP_50'],  # mAP, AP50 각각 best 저장
+        rule='greater',             # 값이 클수록 좋음
+    ),
     sampler_seed=dict(type='DistSamplerSeedHook'),
     visualization=dict(type='DetVisualizationHook'))
 

@@ -10,7 +10,6 @@ model = dict(
         pad_size_divisor=32),
     backbone=dict(
         type='CAHF_ResNet',
-
         depth=50,
         num_stages=4,
         out_indices=(0, 1, 2, 3),
@@ -58,7 +57,7 @@ model = dict(
             featmap_strides=[4, 8, 16, 32]),
         bbox_head=[
             dict(
-                type='ConvFCBBoxHead_MoE',
+                type='Shared2FCBBoxHead',
                 in_channels=256,
                 fc_out_channels=1024,
                 roi_feat_size=7,
@@ -75,7 +74,7 @@ model = dict(
                 loss_bbox=dict(type='SmoothL1Loss', beta=1.0,
                                loss_weight=1.0)),
             dict(
-                type='ConvFCBBoxHead_MoE',
+                type='Shared2FCBBoxHead',
                 in_channels=256,
                 fc_out_channels=1024,
                 roi_feat_size=7,

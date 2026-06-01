@@ -18,10 +18,12 @@ from .ssd_vgg import SSDVGG
 from .swin import SwinTransformer
 from .trident_resnet import TridentResNet
 from .cahf import CAHF_ResNet
+from .cgcaf import CGCAF_ResNet
 __all__ = [
     'RegNet', 'ResNet', 'ResNetV1d', 'ResNeXt', 'SSDVGG', 'HRNet',
     'MobileNetV2', 'Res2Net', 'HourglassNet', 'DetectoRS_ResNet',
     'DetectoRS_ResNeXt', 'Darknet', 'ResNeSt', 'TridentResNet', 'CSPDarknet',
     'SwinTransformer', 'PyramidVisionTransformer',
-    'PyramidVisionTransformerV2', 'EfficientNet', 'CSPNeXt',  'CAHF_ResNet'
+    'PyramidVisionTransformerV2', 'EfficientNet', 'CSPNeXt',  'CAHF_ResNet',
+    'CGCAF_ResNet'
 ]

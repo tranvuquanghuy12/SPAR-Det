@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPAR-Det: Helmet Compliance Detection Web Interface</title>
+    <meta name="description" content="A real-time deep learning web interface for helmet compliance detection using SPAR-Det and optimized CGCAF cross-attention modules.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- CSS Style -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    
+    <header class="app-header">
+        <div class="header-content">
+            <span class="badge">Research & Deep Learning Architecture</span>
+            <h1 id="main-title">SPAR-Det: Advanced Helmet Compliance System</h1>
+            <p class="subtitle">Segmentation-guided & Prior-Aided Routing with Context-Guided Cross-Attention Fusion (CGCAF)</p>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- Control Panel Column (Left) -->
+        <section class="control-panel glass-panel" id="panel-controls">
+            <h2>Configuration & Input</h2>
+            <form id="detection-form">
+                <!-- Image upload area -->
+                <div class="form-group">
+                    <label for="image-upload">Upload Input Image</label>
+                    <div class="upload-dropzone" id="dropzone">
+                        <input type="file" id="image-upload" name="image" accept="image/*" required>
+                        <div class="dropzone-content">
+                            <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <p class="upload-text">Drag & drop your image here or <span>Browse</span></p>
+                            <p class="upload-hint">Supports JPEG, PNG up to 10MB</p>
+                        </div>
+                        <img id="image-preview" src="" alt="Selected Preview" class="hidden">
+                    </div>
+                </div>
+
+                <!-- Model selection -->
+                <div class="form-group">
+                    <label for="model-type">Deep Learning Backbone</label>
+                    <div class="select-wrapper">
+                        <select id="model-type" name="model_type">
+                            <option value="cgcaf" selected>CGCAF ResNet-50 (Proposed / Improved)</option>
+                            <option value="cahf">CAHF ResNet-50 (Baseline Model)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Checkpoint path input -->
+                <div class="form-group">
+                    <label for="checkpoint-path">Checkpoint Path (.pth)</label>
+                    <input type="text" id="checkpoint-path" name="checkpoint" placeholder="e.g. work_dirs/cgcaf_epoch_12.pth" class="text-input">
+                    <small class="input-note">Leave empty to run in **Mock-up Demo** mode (if no trained model exists yet).</small>
+                </div>
+
+                <!-- Confidence threshold -->
+                <div class="form-group">
+                    <div class="label-row">
+                        <label for="confidence-threshold">Confidence Threshold</label>
+                        <span id="threshold-val">0.30</span>
+                    </div>
+                    <input type="range" id="confidence-threshold" name="threshold" min="0.05" max="0.95" step="0.05" value="0.30" class="range-slider">
+                </div>
+
+                <button type="submit" id="btn-detect" class="btn btn-primary">
+                    <span class="btn-text">Execute Detection</span>
+                    <span class="spinner hidden"></span>
+                </button>
+            </form>
+        </section>
+
+        <!-- Visualization Panel Column (Right) -->
+        <section class="visualization-panel glass-panel" id="panel-visualization">
+            <div class="panel-header">
+                <h2>Inference & Analysis</h2>
+                <div id="is-mock-badge" class="badge-status hidden">MOCK MODE</div>
+            </div>
+
+            <!-- Warning block for mock or error messages -->
+            <div id="error-banner" class="banner banner-warning hidden">
+                <span class="banner-icon">⚠️</span>
+                <p id="error-message"></p>
+            </div>
+
+            <!-- Visualization screen -->
+            <div class="visualizer-screen">
+                <div id="placeholder-message" class="screen-placeholder">
+                    <svg class="placeholder-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    <p>Upload an image and click "Execute Detection" to view analytical results.</p>
+                </div>
+                
+                <div id="results-display" class="results-grid hidden">
+                    <div class="result-image-box">
+                        <h3>Processed Result</h3>
+                        <div class="image-wrapper">
+                            <img id="result-img" src="" alt="Analytical Detection Result">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Meta metrics dashboard -->
+            <div id="metrics-dashboard" class="metrics-dashboard hidden">
+                <div class="metric-card">
+                    <span class="metric-label">Inference Latency</span>
+                    <span class="metric-value" id="metric-latency">-</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Active Model</span>
+                    <span class="metric-value" id="metric-model">-</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Detected Objects</span>
+                    <span class="metric-value" id="metric-count">0</span>
+                </div>
+            </div>
+
+            <!-- Class breakdown analysis -->
+            <div id="class-breakdown" class="class-breakdown-container hidden">
+                <h3>Detection Breakdown</h3>
+                <div class="breakdown-cards" id="breakdown-grid">
+                    <!-- Cards will be populated dynamically -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p>© 2026 Deep Learning Research Lab. Helmet Compliance Project: SPAR-Det with CGCAF.</p>
+    </footer>
+
+    <!-- JS Logic -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
